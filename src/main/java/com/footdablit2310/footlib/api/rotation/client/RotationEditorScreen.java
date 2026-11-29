@@ -9,7 +9,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Four-component quaternion editor. */
+/** Euler X/Y/Z degree editor with a direct quaternion W component. */
 public final class RotationEditorScreen extends AbstractContainerScreen<RotationMenu> {
     private EditBox xField, yField, zField, wField;
     private Component statusMessage;
@@ -76,10 +76,10 @@ public final class RotationEditorScreen extends AbstractContainerScreen<Rotation
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xFF202020);
-        graphics.drawString(font, "Quaternion (x, y, z, w)", leftPos + 12, topPos + 16, 0xFFFFFF);
-        graphics.drawString(font, "X", leftPos + 12, topPos + 25, 0xA0A0A0);
-        graphics.drawString(font, "Y", leftPos + 62, topPos + 25, 0xA0A0A0);
-        graphics.drawString(font, "Z", leftPos + 112, topPos + 25, 0xA0A0A0);
+        graphics.drawString(font, "Euler angles (degrees) + quaternion W", leftPos + 12, topPos + 16, 0xFFFFFF);
+        graphics.drawString(font, "X°", leftPos + 12, topPos + 25, 0xA0A0A0);
+        graphics.drawString(font, "Y°", leftPos + 62, topPos + 25, 0xA0A0A0);
+        graphics.drawString(font, "Z°", leftPos + 112, topPos + 25, 0xA0A0A0);
         graphics.drawString(font, "W", leftPos + 162, topPos + 25, 0xA0A0A0);
         if (statusMessage != null) {
             graphics.drawWordWrap(font, statusMessage, leftPos + 12, topPos + 73, imageWidth - 24, statusColor);

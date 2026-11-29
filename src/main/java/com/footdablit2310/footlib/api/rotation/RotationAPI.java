@@ -109,7 +109,7 @@ public final class RotationAPI {
                 value.z / max, value.w / max);
         double length = Math.sqrt(scaled.x * scaled.x + scaled.y * scaled.y
                 + scaled.z * scaled.z + scaled.w * scaled.w);
-        return scaled.div(length);
+        return scaled.mul(1.0 / length);
     }
 
     public static double representedAngleDegrees(Quaterniond quaternion) {

@@ -92,7 +92,7 @@ The server uses:
 
 A larger step is less precise and therefore stricter. Each Euler angle (X, Y, and Z) must independently be an integer multiple of this effective step. W is a direct quaternion component and is not step-checked. All four submitted values must be finite.
 
-The server converts X/Y/Z using an XYZ Euler rotation, takes the resulting quaternion X/Y/Z components, replaces its W component with the submitted W value, and normalizes the resulting quaternion. The resulting editor quaternion is then added component-wise to the configured default quaternion, and the combined quaternion is normalized. The configured default is not itself checked against the tool's precision step.
+The server converts X/Y/Z using an XYZ Euler rotation, takes the resulting quaternion X/Y/Z components, replaces its W component with the submitted W value, and safely normalizes the resulting quaternion. W may be any finite number; it is not restricted to [-1, 1] before normalization. The normalizer scales by the largest absolute component first, avoiding overflow for very large finite inputs. The resulting editor quaternion is then added component-wise to the configured default quaternion, and the combined quaternion is normalized. The configured default is not itself checked against the tool's precision step.
 
 `allowed_axes` controls which editor fields may be changed. A disallowed Euler field or W value must remain equal to its previous submitted value. The client makes those fields read-only, and the server independently enforces the same rule.
 

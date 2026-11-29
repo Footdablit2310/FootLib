@@ -58,6 +58,10 @@ public final class FootLib {
                 RotationSubmitPayload.TYPE,
                 RotationSubmitPayload.STREAM_CODEC,
                 RotationSubmitPayload::handle
+        ).playToClient(
+                RotationSubmitResultPayload.TYPE,
+                RotationSubmitResultPayload.STREAM_CODEC,
+                RotationSubmitResultPayload::handle
         );
     }
     @SubscribeEvent

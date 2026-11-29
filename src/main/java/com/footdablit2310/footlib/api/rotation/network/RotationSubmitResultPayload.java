@@ -1,5 +1,6 @@
 package com.footdablit2310.footlib.api.rotation.network;
 
+import com.footdablit2310.footlib.api.rotation.client.RotationSubmitResultClientHandler;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -30,8 +31,8 @@ public record RotationSubmitResultPayload(boolean success, String messageKey)
     public static void handle(RotationSubmitResultPayload payload, IPayloadContext context) {
         if (FMLEnvironment.dist != Dist.CLIENT) return;
 
-        context.enqueueWork(() ->
-                com.footdablit2310.footlib.api.rotation.client.RotationSubmitResultClientHandler
-                        .handle(payload));
+        context.enqueueWork(
+                () -> RotationSubmitResultClientHandler.handle(payload)
+        );
     }
 }

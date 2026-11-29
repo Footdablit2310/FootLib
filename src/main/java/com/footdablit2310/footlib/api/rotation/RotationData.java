@@ -127,7 +127,7 @@ public final class RotationData {
     private static Quaterniond readQuaternion(CompoundTag parent, String key) {
         Quaterniond value = readQuaternionRaw(parent, key);
         validate(value);
-        return value.normalize();
+        return normalize(value);
     }
 
     private static Quaterniond readQuaternionRaw(CompoundTag parent, String key) {

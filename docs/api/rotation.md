@@ -8,7 +8,7 @@ Target: Minecraft 1.21.1, NeoForge 21.1.265.
 - Quaternions use JOML `Quaterniond` in `[x, y, z, w]` order.
 - JSON provides a default quaternion and pivot for each blockstate. The BlockEntity stores the effective rotation and the last raw editor input.
 - The editor is opened by using a FootLib rotation tool on an enabled rotatable BlockEntity.
-- The editor submits all four quaternion components. The server independently validates the input, the open menu, the exact tool, the allowed components, and the precision step.
+- The editor submits Euler X/Y/Z angles in degrees and a direct quaternion W component. The server converts Euler X/Y/Z into quaternion X/Y/Z, replaces W with the submitted value, and normalizes the result. It independently validates the open menu, exact tool, allowed fields, and precision step.
 - Model rotation is visual only. Vanilla collision, selection, and outline shapes are not transformed.
 - Smooth changes use quaternion SLERP over the configured number of BlockEntity ticks.
 
@@ -84,21 +84,17 @@ All fields must be present in `default`. Any subset may be present in a blocksta
 
 ## Quaternion editor and precision
 
-Right-click a configured rotatable BlockEntity with a rotation tool to open the X/Y/Z/W editor. The tool used to open the editor must remain in the same hand until submission; changing it invalidates the menu.
+Right-click a configured rotatable BlockEntity with a rotation tool to open the Euler X/Y/Z and quaternion W editor. X/Y/Z are angles in degrees. W is entered directly as the fourth quaternion component. The tool used to open the editor must remain in the same hand until submission; changing it invalidates the menu.
 
 The server uses:
 
 `effectiveStep = max(rotation_step_degrees, tool_precision_degrees)`
 
-A larger step is less precise and therefore stricter. The represented angle of the raw submitted quaternion must be an integer multiple of this effective step. The input quaternion is validated as finite and non-zero, but is not normalized before its angle is checked.
+A larger step is less precise and therefore stricter. Each Euler angle (X, Y, and Z) must independently be an integer multiple of this effective step. W is a direct quaternion component and is not step-checked. All four submitted values must be finite.
 
-For an input quaternion `q=(x,y,z,w)`, the represented angle is:
+The server converts X/Y/Z using an XYZ Euler rotation, takes the resulting quaternion X/Y/Z components, replaces its W component with the submitted W value, and normalizes the resulting quaternion. The resulting editor quaternion is then added component-wise to the configured default quaternion, and the combined quaternion is normalized. The configured default is not itself checked against the tool's precision step.
 
-`2 * atan2(sqrt(x*x + y*y + z*z), abs(w))`
-
-The check is scale-invariant and treats `q` and `-q` as the same rotation. After validation, the input is added component-wise to the configured default quaternion and the combined quaternion is normalized. The configured default is not itself checked against the tool's precision step.
-
-`allowed_axes` controls which editor components may be changed. A disallowed component must remain equal to its previous submitted value; this lets the editor preserve an existing quaternion component while preventing edits to it. The client makes those fields read-only, and the server independently enforces the same rule.
+`allowed_axes` controls which editor fields may be changed. A disallowed Euler field or W value must remain equal to its previous submitted value. The client makes those fields read-only, and the server independently enforces the same rule.
 
 ## Make a BlockEntity rotatable
 

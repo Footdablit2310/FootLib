@@ -12,6 +12,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /** Four-component quaternion editor. */
 public final class RotationEditorScreen extends AbstractContainerScreen<RotationMenu> {
     private EditBox xField, yField, zField, wField;
+    private Component statusMessage;
+    private int statusColor = 0xFFFF5555;
 
     public RotationEditorScreen(RotationMenu menu, net.minecraft.world.entity.player.Inventory inventory,
             Component title) {
@@ -55,8 +57,20 @@ public final class RotationEditorScreen extends AbstractContainerScreen<Rotation
             double w = Double.parseDouble(wField.getValue());
             PacketDistributor.sendToServer(new RotationSubmitPayload(menu.blockPos(), x, y, z, w));
         } catch (NumberFormatException ignored) {
-            // Keep the editor open when any field is not a valid number.
+            statusMessage = Component.translatable("gui.footlib.rotation.error.invalid_number");
+            statusColor = 0xFFFF5555;
         }
+    }
+
+    /** Called by the server response payload on the client thread. */
+    public void setServerMessage(Component message, boolean success) {
+        if (success) {
+            minecraft.player.displayClientMessage(message, false);
+            minecraft.setScreen(null);
+            return;
+        }
+        statusMessage = message;
+        statusColor = 0xFFFF5555;
     }
 
     @Override
@@ -67,6 +81,9 @@ public final class RotationEditorScreen extends AbstractContainerScreen<Rotation
         graphics.drawString(font, "Y", leftPos + 62, topPos + 25, 0xA0A0A0);
         graphics.drawString(font, "Z", leftPos + 112, topPos + 25, 0xA0A0A0);
         graphics.drawString(font, "W", leftPos + 162, topPos + 25, 0xA0A0A0);
+        if (statusMessage != null) {
+            graphics.drawString(font, statusMessage, leftPos + 12, topPos + 73, statusColor, false);
+        }
     }
 
     @Override

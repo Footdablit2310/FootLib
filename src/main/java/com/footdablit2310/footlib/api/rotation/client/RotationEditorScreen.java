@@ -19,7 +19,7 @@ public final class RotationEditorScreen extends AbstractContainerScreen<Rotation
             Component title) {
         super(menu, inventory, title);
         this.imageWidth = 220;
-        this.imageHeight = 132;
+        this.imageHeight = 154;
     }
 
     @Override
@@ -36,9 +36,9 @@ public final class RotationEditorScreen extends AbstractContainerScreen<Rotation
         zField.setEditable(menu.allowedAxes().contains("z"));
         wField.setEditable(menu.allowedAxes().contains("w"));
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> submit())
-                .bounds(left + 112, top + 92, 96, 20).build());
+                .bounds(left + 112, top + 126, 96, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.cancel"), button -> onClose())
-                .bounds(left + 12, top + 92, 96, 20).build());
+                .bounds(left + 12, top + 126, 96, 20).build());
     }
 
     private EditBox field(int x, int y, String label, double value) {
@@ -82,7 +82,7 @@ public final class RotationEditorScreen extends AbstractContainerScreen<Rotation
         graphics.drawString(font, "Z", leftPos + 112, topPos + 25, 0xA0A0A0);
         graphics.drawString(font, "W", leftPos + 162, topPos + 25, 0xA0A0A0);
         if (statusMessage != null) {
-            graphics.drawString(font, statusMessage, leftPos + 12, topPos + 73, statusColor, false);
+            graphics.drawWordWrap(font, statusMessage, leftPos + 12, topPos + 73, imageWidth - 24, statusColor);
         }
     }
 

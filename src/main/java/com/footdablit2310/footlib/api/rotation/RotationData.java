@@ -27,7 +27,7 @@ public final class RotationData {
     /** Immediately replaces the effective rotation. */
     public void set(Quaterniondc value) {
         validate(value);
-        rotation.set(value).normalize();
+        rotation.set(normalize(value));
         target.set(rotation);
         start.set(rotation);
         hasCustomRotation = true;
@@ -40,7 +40,7 @@ public final class RotationData {
         validate(value);
         if (durationTicks < 0) throw new IllegalArgumentException("durationTicks cannot be negative");
         start.set(rotation);
-        target.set(value).normalize();
+        target.set(normalize(value));
         hasCustomRotation = true;
         interpolationDuration = durationTicks;
         interpolationElapsed = 0;
@@ -49,7 +49,7 @@ public final class RotationData {
 
     /** Remembers the raw editor input separately; it is not normalized or used for interpolation. */
     public void setLastInput(Quaterniondc value) {
-        validate(value);
+        validateFinite(value);
         lastInput.set(value);
     }
 
@@ -135,7 +135,7 @@ public final class RotationData {
         CompoundTag value = parent.getCompound(key);
         Quaterniond q = new Quaterniond(value.getDouble("x"), value.getDouble("y"),
                 value.getDouble("z"), value.getDouble("w"));
-        validate(q);
+        validateFinite(q);
         return q;
     }
 
@@ -148,10 +148,25 @@ public final class RotationData {
         tag.put(key, q);
     }
 
-    private static void validate(Quaterniondc value) {
+    private static Quaterniond normalize(Quaterniondc value) {
+        validate(value);
+        double max = Math.max(Math.max(Math.abs(value.x()), Math.abs(value.y())),
+                Math.max(Math.abs(value.z()), Math.abs(value.w())));
+        Quaterniond scaled = new Quaterniond(value.x() / max, value.y() / max,
+                value.z() / max, value.w() / max);
+        return scaled.normalize();
+    }
+
+    private static void validateFinite(Quaterniondc value) {
         if (value == null || !Double.isFinite(value.x()) || !Double.isFinite(value.y())
-                || !Double.isFinite(value.z()) || !Double.isFinite(value.w())
-                || !Double.isFinite(value.lengthSquared()) || value.lengthSquared() < 1.0E-24)
-            throw new IllegalArgumentException("Quaternion must be finite and non-zero");
+                || !Double.isFinite(value.z()) || !Double.isFinite(value.w()))
+            throw new IllegalArgumentException("Quaternion components must be finite");
+    }
+
+    private static void validate(Quaterniondc value) {
+        validateFinite(value);
+        if (Math.max(Math.max(Math.abs(value.x()), Math.abs(value.y())),
+                Math.max(Math.abs(value.z()), Math.abs(value.w()))) == 0.0)
+            throw new IllegalArgumentException("Quaternion must be non-zero");
     }
 }

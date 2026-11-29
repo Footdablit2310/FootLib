@@ -16,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-/** Client-submitted quaternion; the server validates menu, tool, settings and values. */
+/** Client-submitted Euler angles plus direct quaternion W; the server validates all input. */
 public record RotationSubmitPayload(BlockPos pos, double x, double y, double z, double w)
         implements CustomPacketPayload {
     public static final Type<RotationSubmitPayload> TYPE =

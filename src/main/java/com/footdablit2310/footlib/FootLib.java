@@ -40,7 +40,7 @@ public final class FootLib {
         NeoForge.EVENT_BUS.addListener(
             FootLibVisualizeStructureCommand::register
         );
-        modBus.addListener(FootLib::registerJsonConfigs);
+        NeoForge.EVENT_BUS.addListener(FootLib::registerJsonConfigs);
 
         if (dist.isClient()) {
             modBus.addListener(RotationClientEvents::registerScreens);

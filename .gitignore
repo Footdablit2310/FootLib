@@ -68,7 +68,7 @@ lib/
 hs_err_pid*
 replay_pid*
 
-# files and folders for my development
+# Files and folders for my development
 *.bat
 *.py
 *.pyi

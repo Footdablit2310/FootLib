@@ -41,32 +41,46 @@ public final class RotationAPI {
     }
 
     /**
-     * Validates the raw editor quaternion, then component-adds it to the
-     * configured default and normalizes only the combined effective result.
+     * Converts Euler X/Y/Z degrees to quaternion X/Y/Z, replaces quaternion W
+     * with the user's direct W input, then normalizes the resulting quaternion.
+     * Precision is checked against each Euler angle independently.
      */
-    public static boolean applyInput(BlockEntity blockEntity, Quaterniond input, double toolPrecisionDegrees) {
+    public static boolean applyEulerInput(BlockEntity blockEntity, double xDegrees, double yDegrees,
+            double zDegrees, double w, double toolPrecisionDegrees) {
         if (!(blockEntity instanceof RotatableBlockEntity rotatable) || !isServerSide(blockEntity)) return false;
         RotationSettings settings = RotationConfigManager.getSettings(blockEntity.getBlockState());
         if (settings == null || !settings.enabled()) return false;
-        validateInput(input);
+
+        Quaterniond editorInput = new Quaterniond(xDegrees, yDegrees, zDegrees, w);
+        validateInput(editorInput);
         if (!Double.isFinite(toolPrecisionDegrees) || toolPrecisionDegrees <= 0.0 || toolPrecisionDegrees >= 360.0)
             throw new IllegalArgumentException("Tool precision must be finite and in (0, 360)");
 
         RotationData data = rotatable.footlib$getRotationData();
-        if (!allowsInput(settings, input, data.getLastInput())) return false;
-        double effectiveStep = Math.max(settings.rotationStepDegrees(), toolPrecisionDegrees);
-        if (!isMultiple(representedAngleDegrees(input), effectiveStep)) return false;
+        Quaterniond previousInput = data.getLastInput();
+        if (!allowsEulerInput(settings, editorInput, previousInput)) return false;
 
-        Quaterniond combined = addAndNormalize(settings.rotation(), input);
+        double effectiveStep = Math.max(settings.rotationStepDegrees(), toolPrecisionDegrees);
+        if (!isMultiple(xDegrees, effectiveStep)
+                || !isMultiple(yDegrees, effectiveStep)
+                || !isMultiple(zDegrees, effectiveStep)) return false;
+
+        Quaterniond converted = new Quaterniond().rotationXYZ(
+                Math.toRadians(xDegrees), Math.toRadians(yDegrees), Math.toRadians(zDegrees));
+        converted.w = w;
+        validateInput(converted);
+        converted.normalize();
+
+        Quaterniond combined = addAndNormalize(settings.rotation(), converted);
         int duration = settings.smooth() ? settings.interpolationTicks() : 0;
         if (!data.hasCustomRotation()) data.set(settings.rotation());
-        data.setLastInput(input);
+        data.setLastInput(editorInput);
         data.setTarget(combined, duration);
         notifyChanged(blockEntity);
         return true;
     }
 
-    private static boolean allowsInput(RotationSettings settings, Quaterniond input, Quaterniond previous) {
+    private static boolean allowsEulerInput(RotationSettings settings, Quaterniond input, Quaterniond previous) {
         return (settings.allowedAxes().contains("x") || Math.abs(input.x - previous.x) <= PRECISION_TOLERANCE)
                 && (settings.allowedAxes().contains("y") || Math.abs(input.y - previous.y) <= PRECISION_TOLERANCE)
                 && (settings.allowedAxes().contains("z") || Math.abs(input.z - previous.z) <= PRECISION_TOLERANCE)
@@ -89,6 +103,7 @@ public final class RotationAPI {
     }
 
     private static boolean isMultiple(double angle, double step) {
+        if (!Double.isFinite(angle)) return false;
         double quotient = angle / step;
         double nearest = Math.rint(quotient);
         double tolerance = Math.max(1.0E-9, Math.abs(quotient) * 1.0E-10);

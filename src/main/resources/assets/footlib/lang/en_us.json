@@ -7,5 +7,12 @@
   "item.footlib.rotation_tool_diamond": "Diamond Rotation Tool",
   "item.footlib.rotation_tool_netherite": "Netherite Rotation Tool",
   "item.footlib.rotation_tool_ultra_netherite": "Ultra Netherite Rotation Tool",
-  "gui.footlib.rotation_editor": "Rotation Editor"
+  "gui.footlib.rotation_editor": "Rotation Editor",
+  "gui.footlib.rotation.error.invalid_number": "Enter a valid number in every field.",
+  "gui.footlib.rotation.error.invalid_session": "The rotation editor is no longer valid. Reopen it and try again.",
+  "gui.footlib.rotation.error.missing_tool": "The required rotation tool is no longer in your hand.",
+  "gui.footlib.rotation.error.not_rotatable": "This block can no longer be rotated.",
+  "gui.footlib.rotation.error.rejected": "Rotation rejected. Check the allowed axes and rotation step for this block.",
+  "gui.footlib.rotation.error.invalid_quaternion": "Invalid quaternion. Values must be finite and cannot all be zero.",
+  "gui.footlib.rotation.success": "Rotation applied successfully."
 }

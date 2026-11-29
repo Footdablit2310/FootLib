@@ -6,6 +6,7 @@ import com.footdablit2310.footlib.api.rotation.RotationConfigManager;
 import com.footdablit2310.footlib.api.rotation.client.RotationClientEvents;
 import com.footdablit2310.footlib.api.rotation.item.RotationItems;
 import com.footdablit2310.footlib.api.rotation.network.RotationSubmitPayload;
+import com.footdablit2310.footlib.api.rotation.network.RotationSubmitResultPayload;
 import com.footdablit2310.footlib.json_configs.ModJsonConfigs;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.common.Mod;

@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.server.level.ServerPlayer;
 import org.joml.Quaterniond;
 
-/** Opens the quaternion input screen when used on an enabled rotatable BlockEntity. */
+/** Opens the Euler-angle and quaternion-W editor on an enabled rotatable BlockEntity. */
 public final class RotationToolItem extends Item {
     private final double precisionDegrees;
 

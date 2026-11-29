@@ -15,7 +15,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-import org.joml.Quaterniond;
 
 /** Client-submitted quaternion; the server validates menu, tool, settings and values. */
 public record RotationSubmitPayload(BlockPos pos, double x, double y, double z, double w)
@@ -63,8 +62,8 @@ public record RotationSubmitPayload(BlockPos pos, double x, double y, double z, 
             }
 
             try {
-                Quaterniond input = new Quaterniond(payload.x(), payload.y(), payload.z(), payload.w());
-                if (!RotationAPI.applyInput(blockEntity, input, tool.precisionDegrees())) {
+                if (!RotationAPI.applyEulerInput(blockEntity, payload.x(), payload.y(), payload.z(),
+                        payload.w(), tool.precisionDegrees())) {
                     reject(player, "gui.footlib.rotation.error.rejected");
                     return;
                 }

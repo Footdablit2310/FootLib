@@ -52,7 +52,7 @@ public final class RotationAPI {
         if (settings == null || !settings.enabled()) return false;
 
         Quaterniond editorInput = new Quaterniond(xDegrees, yDegrees, zDegrees, w);
-        validateInput(editorInput);
+        validateFiniteComponents(editorInput);
         if (!Double.isFinite(toolPrecisionDegrees) || toolPrecisionDegrees <= 0.0 || toolPrecisionDegrees >= 360.0)
             throw new IllegalArgumentException("Tool precision must be finite and in (0, 360)");
 
@@ -68,8 +68,7 @@ public final class RotationAPI {
         Quaterniond converted = new Quaterniond().rotationXYZ(
                 Math.toRadians(xDegrees), Math.toRadians(yDegrees), Math.toRadians(zDegrees));
         converted.w = w;
-        validateInput(converted);
-        converted.normalize();
+        converted = normalizeQuaternion(converted);
 
         Quaterniond combined = addAndNormalize(settings.rotation(), converted);
         int duration = settings.smooth() ? settings.interpolationTicks() : 0;
@@ -92,7 +91,25 @@ public final class RotationAPI {
         Quaterniond result = new Quaterniond(first.x + second.x, first.y + second.y,
                 first.z + second.z, first.w + second.w);
         validateInput(result);
-        return result.normalize();
+        return normalizeQuaternion(result);
+    }
+
+    /**
+     * Returns a safely normalized copy of a quaternion.
+     * Scaling by the largest component first prevents overflow when inputs
+     * contain very large, but finite, values.
+     */
+    public static Quaterniond normalizeQuaternion(Quaterniond value) {
+        validateFiniteComponents(value);
+        double max = Math.max(Math.max(Math.abs(value.x), Math.abs(value.y)),
+                Math.max(Math.abs(value.z), Math.abs(value.w)));
+        if (max == 0.0) throw new IllegalArgumentException("Quaternion must be non-zero");
+
+        Quaterniond scaled = new Quaterniond(value.x / max, value.y / max,
+                value.z / max, value.w / max);
+        double length = Math.sqrt(scaled.x * scaled.x + scaled.y * scaled.y
+                + scaled.z * scaled.z + scaled.w * scaled.w);
+        return scaled.div(length);
     }
 
     public static double representedAngleDegrees(Quaterniond quaternion) {
@@ -116,7 +133,7 @@ public final class RotationAPI {
         RotationSettings settings = RotationConfigManager.getSettings(blockEntity.getBlockState());
         if (settings == null || !settings.enabled()) return false;
         validateInput(rotation);
-        rotatable.footlib$getRotationData().set(rotation);
+        rotatable.footlib$getRotationData().set(normalizeQuaternion(rotation));
         notifyChanged(blockEntity);
         return true;
     }
@@ -128,7 +145,7 @@ public final class RotationAPI {
         if (settings == null || !settings.enabled()) return false;
         validateInput(deltaRotation);
         Quaterniond effective = getRotation(blockEntity).orElseThrow();
-        Quaterniond target = effective.mul(new Quaterniond(deltaRotation)).normalize();
+        Quaterniond target = normalizeQuaternion(effective.mul(new Quaterniond(normalizeQuaternion(deltaRotation))));
         RotationData data = rotatable.footlib$getRotationData();
         if (!data.hasCustomRotation()) data.set(effective);
         data.setTarget(target, settings.smooth() ? settings.interpolationTicks() : 0);
@@ -153,11 +170,17 @@ public final class RotationAPI {
         return level == null || !level.isClientSide();
     }
 
-    private static void validateInput(Quaterniond value) {
+    private static void validateFiniteComponents(Quaterniond value) {
         if (value == null || !Double.isFinite(value.x) || !Double.isFinite(value.y)
-                || !Double.isFinite(value.z) || !Double.isFinite(value.w)
-                || !Double.isFinite(value.lengthSquared()) || value.lengthSquared() < 1.0E-24)
-            throw new IllegalArgumentException("Rotation quaternion must be finite and non-zero");
+                || !Double.isFinite(value.z) || !Double.isFinite(value.w))
+            throw new IllegalArgumentException("Rotation values must be finite");
+    }
+
+    private static void validateInput(Quaterniond value) {
+        validateFiniteComponents(value);
+        if (Math.max(Math.max(Math.abs(value.x), Math.abs(value.y)),
+                Math.max(Math.abs(value.z), Math.abs(value.w))) == 0.0)
+            throw new IllegalArgumentException("Rotation quaternion must be non-zero");
     }
 
     private static void notifyChanged(BlockEntity blockEntity) {

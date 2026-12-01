@@ -15,9 +15,10 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
+import org.jetbrains.annotations.NotNull;
 
 /** Client-submitted Euler angles plus direct quaternion W; the server validates all input. */
-public record RotationSubmitPayload(BlockPos pos, double x, double y, double z, double w)
+public record RotationSubmitPayload(BlockPos pos, double x, double y, double z)
         implements CustomPacketPayload {
     public static final Type<RotationSubmitPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath("footlib", "rotation_submit"));
@@ -26,11 +27,10 @@ public record RotationSubmitPayload(BlockPos pos, double x, double y, double z, 
                     ByteBufCodecs.DOUBLE, RotationSubmitPayload::x,
                     ByteBufCodecs.DOUBLE, RotationSubmitPayload::y,
                     ByteBufCodecs.DOUBLE, RotationSubmitPayload::z,
-                    ByteBufCodecs.DOUBLE, RotationSubmitPayload::w,
                     RotationSubmitPayload::new);
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
+    public @NotNull Type<? extends CustomPacketPayload> type() {
         return TYPE;
     }
 
@@ -62,8 +62,7 @@ public record RotationSubmitPayload(BlockPos pos, double x, double y, double z, 
             }
 
             try {
-                if (!RotationAPI.applyEulerInput(blockEntity, payload.x(), payload.y(), payload.z(),
-                        payload.w(), tool.precisionDegrees())) {
+                if (!RotationAPI.applyEulerInput(blockEntity, payload.x(), payload.y(), payload.z(), tool.precisionDegrees())) {
                     reject(player, "gui.footlib.rotation.error.rejected");
                     return;
                 }

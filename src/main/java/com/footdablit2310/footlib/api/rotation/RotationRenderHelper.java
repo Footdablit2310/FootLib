@@ -73,7 +73,15 @@ public final class RotationRenderHelper {
             return false;
         }
 
-        Quaterniond rotation = optionalRotation.get();
+        Quaterniond rotation = new Quaterniond(optionalRotation.get());
+
+        double lengthSquared = rotation.lengthSquared();
+
+        if (lengthSquared < 1.0E-12) {
+            return false;
+        }
+
+        rotation.normalize();
         Vector3d pivot = settings.pivot();
 
         for (BakedQuad quad : model.getQuads(state, direction, random)) {
@@ -197,7 +205,15 @@ public final class RotationRenderHelper {
             return false;
         }
 
-        Quaterniond rotation = optionalRotation.get();
+        Quaterniond rotation = new Quaterniond(optionalRotation.get());
+
+        double lengthSquared = rotation.lengthSquared();
+
+        if (lengthSquared < 1.0E-12) {
+            return false;
+        }
+
+        rotation.normalize();
         Vector3d pivot = settings.pivot();
 
         for (BakedQuad quad : model.getQuads(state, direction, random, modelData, renderType)) {

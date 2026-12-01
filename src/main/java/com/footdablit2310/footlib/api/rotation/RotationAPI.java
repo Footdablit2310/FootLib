@@ -41,49 +41,101 @@ public final class RotationAPI {
     }
 
     /**
-     * Converts Euler X/Y/Z degrees to quaternion X/Y/Z, replaces quaternion W
-     * with the user's direct W input, then normalizes the resulting quaternion.
+     * Converts Euler X/Y/Z degrees to quaternion X/Y/Z/W
      * Precision is checked against each Euler angle independently.
      */
-    public static boolean applyEulerInput(BlockEntity blockEntity, double xDegrees, double yDegrees,
-            double zDegrees, double w, double toolPrecisionDegrees) {
-        if (!(blockEntity instanceof RotatableBlockEntity rotatable) || !isServerSide(blockEntity)) return false;
-        RotationSettings settings = RotationConfigManager.getSettings(blockEntity.getBlockState());
-        if (settings == null || !settings.enabled()) return false;
+    public static boolean applyEulerInput(
+            BlockEntity blockEntity,
+            double xDegrees,
+            double yDegrees,
+            double zDegrees,
+            double toolPrecisionDegrees
+    ) {
+        if (!(blockEntity instanceof RotatableBlockEntity rotatable)
+                || !isServerSide(blockEntity)) {
+            return false;
+        }
 
-        Quaterniond editorInput = new Quaterniond(xDegrees, yDegrees, zDegrees, w);
-        validateFiniteComponents(editorInput);
-        if (!Double.isFinite(toolPrecisionDegrees) || toolPrecisionDegrees <= 0.0 || toolPrecisionDegrees >= 360.0)
-            throw new IllegalArgumentException("Tool precision must be finite and in (0, 360)");
+        RotationSettings settings =
+                RotationConfigManager.getSettings(blockEntity.getBlockState());
+
+        if (settings == null || !settings.enabled()) {
+            return false;
+        }
+
+        if (!Double.isFinite(xDegrees)
+                || !Double.isFinite(yDegrees)
+                || !Double.isFinite(zDegrees)) {
+            throw new IllegalArgumentException("Euler angles must be finite");
+        }
+
+        if (!Double.isFinite(toolPrecisionDegrees)
+                || toolPrecisionDegrees <= 0.0
+                || toolPrecisionDegrees >= 360.0) {
+            throw new IllegalArgumentException(
+                    "Tool precision must be finite and in (0, 360)"
+            );
+        }
 
         RotationData data = rotatable.footlib$getRotationData();
-        Quaterniond previousInput = data.getLastInput();
-        if (!allowsEulerInput(settings, editorInput, previousInput)) return false;
 
-        double effectiveStep = Math.max(settings.rotationStepDegrees(), toolPrecisionDegrees);
+        Quaterniond previousInput = data.getLastInput();
+        Quaterniond editorInput = new Quaterniond(
+                xDegrees, yDegrees, zDegrees, 0.0
+        );
+
+        if (!allowsEulerInput(settings, editorInput, previousInput)) {
+            return false;
+        }
+
+        double effectiveStep = Math.max(
+                settings.rotationStepDegrees(),
+                toolPrecisionDegrees
+        );
+
         if (!isMultiple(xDegrees, effectiveStep)
                 || !isMultiple(yDegrees, effectiveStep)
-                || !isMultiple(zDegrees, effectiveStep)) return false;
+                || !isMultiple(zDegrees, effectiveStep)) {
+            return false;
+        }
 
+        // JOML calculates X, Y, Z and W automatically.
         Quaterniond converted = new Quaterniond().rotationXYZ(
-                Math.toRadians(xDegrees), Math.toRadians(yDegrees), Math.toRadians(zDegrees));
-        converted.w = w;
-        converted = normalizeQuaternion(converted);
+                Math.toRadians(xDegrees),
+                Math.toRadians(yDegrees),
+                Math.toRadians(zDegrees)
+        );
 
-        Quaterniond combined = addAndNormalize(settings.rotation(), converted);
-        int duration = settings.smooth() ? settings.interpolationTicks() : 0;
-        if (!data.hasCustomRotation()) data.set(settings.rotation());
+        Quaterniond combined = normalizeQuaternion(
+                new Quaterniond(settings.rotation()).mul(converted)
+        );
+
+        int duration = settings.smooth()
+                ? settings.interpolationTicks()
+                : 0;
+
+        if (!data.hasCustomRotation()) {
+            data.set(settings.rotation());
+        }
+
         data.setLastInput(editorInput);
         data.setTarget(combined, duration);
+
         notifyChanged(blockEntity);
         return true;
     }
 
-    private static boolean allowsEulerInput(RotationSettings settings, Quaterniond input, Quaterniond previous) {
-        return (settings.allowedAxes().contains("x") || Math.abs(input.x - previous.x) <= PRECISION_TOLERANCE)
-                && (settings.allowedAxes().contains("y") || Math.abs(input.y - previous.y) <= PRECISION_TOLERANCE)
-                && (settings.allowedAxes().contains("z") || Math.abs(input.z - previous.z) <= PRECISION_TOLERANCE)
-                && (settings.allowedAxes().contains("w") || Math.abs(input.w - previous.w) <= PRECISION_TOLERANCE);
+    private static boolean allowsEulerInput(
+            RotationSettings settings,
+            Quaterniond input,
+            Quaterniond previous
+    ) {
+        return (settings.allowedAxes().contains("x")
+                || Math.abs(input.x - previous.x) <= PRECISION_TOLERANCE)
+                && (settings.allowedAxes().contains("y")
+                || Math.abs(input.y - previous.y) <= PRECISION_TOLERANCE)
+                && (settings.allowedAxes().contains("z")
+                || Math.abs(input.z - previous.z) <= PRECISION_TOLERANCE);
     }
 
     /** Component-wise addition followed by normalization. */

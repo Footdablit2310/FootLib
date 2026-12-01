@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.NotNull;
 import org.joml.Quaterniond;
 
 import java.util.Set;
@@ -43,7 +44,6 @@ public final class RotationMenu extends AbstractContainerMenu {
         if ((mask & 1) != 0) axes.add("x");
         if ((mask & 2) != 0) axes.add("y");
         if ((mask & 4) != 0) axes.add("z");
-        if ((mask & 8) != 0) axes.add("w");
         return Set.copyOf(axes);
     }
 
@@ -54,7 +54,7 @@ public final class RotationMenu extends AbstractContainerMenu {
     public Set<String> allowedAxes() { return allowedAxes; }
 
     @Override
-    public ItemStack quickMoveStack(Player player, int index) {
+    public @NotNull ItemStack quickMoveStack(@NotNull Player player, int index) {
         // This menu has no inventory slots; all input is sent through its payload.
         return ItemStack.EMPTY;
     }

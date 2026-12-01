@@ -5,10 +5,12 @@ import com.footdablit2310.footlib.api.rotation.RotationData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Base class for BlockEntities that use FootLib's quaternion rotation API.
@@ -31,13 +33,13 @@ public abstract class FootRotatableBlockEntity extends BlockEntity implements Ro
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
         saveRotation(tag);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
         loadRotation(tag);
     }
@@ -52,4 +54,5 @@ public abstract class FootRotatableBlockEntity extends BlockEntity implements Ro
             blockEntity.setChanged();
         }
     }
+
 }

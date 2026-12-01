@@ -19,16 +19,20 @@ import org.joml.Quaterniond;
 
 /** Opens the Euler-angle and quaternion-W editor on an enabled rotatable BlockEntity. */
 public final class RotationToolItem extends Item {
-    private final double precisionDegrees;
+    private final RotationToolTier tier;
 
-    public RotationToolItem(Properties properties, double precisionDegrees) {
+    public RotationToolItem(Properties properties, RotationToolTier tier) {
         super(properties);
-        if (!Double.isFinite(precisionDegrees) || precisionDegrees <= 0.0 || precisionDegrees >= 360.0)
-            throw new IllegalArgumentException("precisionDegrees must be in (0, 360)");
-        this.precisionDegrees = precisionDegrees;
+        this.tier = tier;
     }
 
-    public double precisionDegrees() { return precisionDegrees; }
+    public RotationToolTier getTier() {
+        return tier;
+    }
+
+    public double precisionDegrees() {
+        return tier.precisionDegrees();
+    }
 
     @Override
     public @NotNull InteractionResult useOn(UseOnContext context) {

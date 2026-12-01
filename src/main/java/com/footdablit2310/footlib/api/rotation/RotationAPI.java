@@ -13,6 +13,9 @@ public final class RotationAPI {
     private RotationAPI() {}
 
     public static boolean isRotatable(BlockEntity blockEntity) {
+        if (blockEntity == null) {
+            return false;
+        }
         if (!(blockEntity instanceof RotatableBlockEntity)) return false;
         RotationSettings settings = RotationConfigManager.getSettings(blockEntity.getBlockState());
         return settings != null && settings.enabled();

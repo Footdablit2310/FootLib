@@ -167,7 +167,7 @@ ext.gltfEntrypoint = [
 
 tasks.named("build") {
     doLast {
-        def jarName = "${mod_id}-${version}-all.jar"
+        def jarName = "${mod_id}-${version}.jar"
 
         // Path to the built jar
         def jar = layout.buildDirectory.file("libs/${jarName}").get().asFile
@@ -271,6 +271,18 @@ tasks.register("publishToModrinth") {
         }
     }
 }
+tasks.named('jar', Jar).configure {
+    if (!System.getProperty("os.name").toLowerCase().contains("linux")) {
+        throw new GradleException("FootLib can only be built on Linux.")
+    }
+    destinationDirectory = file('/tmp')
+}
+
+tasks.named('jarJar', Jar).configure {
+    archiveClassifier = ''
+    destinationDirectory = layout.buildDirectory.dir('libs')
+}
+
 
 sourceSets {
     gltf {

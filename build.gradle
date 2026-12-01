@@ -283,6 +283,26 @@ tasks.named('jarJar', Jar).configure {
     destinationDirectory = layout.buildDirectory.dir('libs')
 }
 
+tasks.register('sync', Copy) {
+    from(rootProject.file('build/libs')) {
+        include '*.jar'
+        into 'executables'
+    }
+
+    from(rootProject.file('build/libs/checksums')) {
+        include '*.jar.sha256'
+        into 'checksums'
+    }
+
+    into rootProject.file('dev/build')
+
+    doFirst {
+        if (!rootProject.file('build/libs').exists()) {
+            throw new GradleException('Source directory build/libs does not exist.')
+        }
+    }
+}
+
 
 sourceSets {
     gltf {

@@ -16,6 +16,10 @@ versionRange="[21.1.219,21.1.300)"
 ordering="NONE"
 side="BOTH"
 
+# FootLib OBJ animation mixins
+[[mixins]]
+config="footlib.mixins.json"
+
 # Create
 [[dependencies.${mod_id}]]
 modId="create"

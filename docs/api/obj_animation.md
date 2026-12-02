@@ -1,6 +1,6 @@
 # OBJ Animation API
 
-FootLib's animation API animates named OBJ model parts for BlockEntity-backed blocks. Animation definitions are client resources; the server stores only the requested animation name and its start game-time.
+FootLib's animation API animates OBJ materials assigned numeric indices in their MTL file for BlockEntity-backed blocks. Animation definitions are client resources; the server stores only the requested animation name and its start game-time.
 
 ## Requirements
 
@@ -47,7 +47,7 @@ Supported endstates:
 - `reset`: return to the original, unanimated model after the animation finishes.
 - `loopandreverse`: play to the end and then play backwards repeatedly.
 
-Each timestamp maps to an array of operations. Multiple operations at the same timestamp are supported, including operations targeting different part indices.
+Each timestamp maps to an array of operations. Multiple operations at the same timestamp are supported, including operations targeting different MTL animation indices. The numeric indices in the animation JSON must match the `animPartIndex` values assigned in the MTL file.
 
 ```json
 {
@@ -138,8 +138,8 @@ Each timestamp maps to an array of operations. Multiple operations at the same t
 
 ### Operations
 
-- `singleIndexOp` targets one OBJ part using `index`.
-- `multiIndexOp` targets every OBJ part listed in `indices`.
+- `singleIndexOp` targets one MTL animation index using `index`.
+- `multiIndexOp` targets every MTL animation index listed in `indices`.
 - `pivot` is the rotation pivot in model coordinates.
 - `rotate` is Euler XYZ rotation in degrees.
 - `translate` is a model-space translation.

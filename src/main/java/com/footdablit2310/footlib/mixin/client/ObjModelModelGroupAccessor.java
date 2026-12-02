@@ -5,8 +5,8 @@ import net.neoforged.neoforge.client.model.obj.ObjModel;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-@Mixin(ObjModel.ModelGroup.class)
+@Mixin(value = ObjModel.ModelGroup.class, remap = false)
 public interface ObjModelModelGroupAccessor {
-    @Accessor("parts")
+    @Accessor(value = "parts", remap = false)
     Multimap<String, ObjModel.ModelObject> footlib$getParts();
 }

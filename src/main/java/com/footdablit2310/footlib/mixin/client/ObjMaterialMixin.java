@@ -8,7 +8,12 @@ import org.spongepowered.asm.mixin.Unique;
 @Mixin(value = ObjMaterialLibrary.Material.class, remap = false)
 public abstract class ObjMaterialMixin implements AnimatableObjMaterial {
     @Unique
-    private int footlib$animPartIndex = -1;
+    private int footlib$animPartIndex;
+
+    @org.spongepowered.asm.mixin.injection.Inject(method = "<init>", at = @org.spongepowered.asm.mixin.injection.At("RETURN"), remap = false)
+    private void footlib$initializeAnimationIndex(String name, org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+        footlib$animPartIndex = -1;
+    }
 
     @Override
     public int footlib$getAnimPartIndex() {

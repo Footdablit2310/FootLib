@@ -25,7 +25,7 @@ public abstract class ObjModelMixin {
             ModelState modelTransform,
             CallbackInfo ci
     ) {
-        ObjPartIndexStack.beginModel();
+        ObjPartIndexStack.beginModel((ObjModel) (Object) this);
     }
 
     @Inject(method = "addQuads", at = @At("RETURN"))

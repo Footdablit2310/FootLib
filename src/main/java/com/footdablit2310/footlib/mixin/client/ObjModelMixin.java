@@ -1,42 +1,33 @@
 package com.footdablit2310.footlib.mixin.client;
 
-import net.neoforged.neoforge.client.model.IModelBuilder;
-import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
 import net.neoforged.neoforge.client.model.obj.ObjModel;
-import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ModelState;
-import net.minecraft.client.resources.model.Material;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.function.Function;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Mixin(ObjModel.class)
 public abstract class ObjModelMixin {
-    @Inject(method = "addQuads", at = @At("HEAD"))
-    private void footlib$beginPartIndexing(
-            IGeometryBakingContext owner,
-            IModelBuilder<?> modelBuilder,
-            ModelBaker baker,
-            Function<Material, TextureAtlasSprite> spriteGetter,
-            ModelState modelTransform,
-            CallbackInfo ci
-    ) {
-        ObjPartIndexStack.beginModel((ObjModel) (Object) this);
+    @Inject(method = "parse", at = @At("RETURN"))
+    private static void footlib$assignPartIndices(CallbackInfoReturnable<ObjModel> cir) {
+        ObjModel model = cir.getReturnValue();
+        AtomicInteger nextIndex = new AtomicInteger();
+        for (ObjModel.ModelGroup group : ((ObjModelAccessor) model).footlib$getParts().values()) {
+            assignRecursively(group, nextIndex);
+        }
     }
 
-    @Inject(method = "addQuads", at = @At("RETURN"))
-    private void footlib$endPartIndexing(
-            IGeometryBakingContext owner,
-            IModelBuilder<?> modelBuilder,
-            ModelBaker baker,
-            Function<Material, TextureAtlasSprite> spriteGetter,
-            ModelState modelTransform,
-            CallbackInfo ci
-    ) {
-        ObjPartIndexStack.endModel();
+    private static void assignRecursively(ObjModel.ModelObject part, AtomicInteger nextIndex) {
+        AnimatableObjPart indexed = (AnimatableObjPart) part;
+        indexed.footlib$setAnimPartIndex(nextIndex.getAndIncrement());
+
+        if (part instanceof ObjModel.ModelGroup group) {
+            for (ObjModel.ModelObject child :
+                    ((ObjModelModelGroupAccessor) group).footlib$getParts().values()) {
+                assignRecursively(child, nextIndex);
+            }
+        }
     }
 }

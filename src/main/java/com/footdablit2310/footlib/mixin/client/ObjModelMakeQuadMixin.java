@@ -13,11 +13,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ObjModel.class)
 public abstract class ObjModelMakeQuadMixin {
     @Inject(method = "makeQuad", at = @At("RETURN"))
-    private void footlib$tagQuad(CallbackInfoReturnable<Pair<BakedQuad, Direction>> cir) {
-        int index = ObjPartIndexStack.currentPartIndex();
-        if (index < 0) return;
-
-        BakedQuad quad = cir.getReturnValue().getLeft();
-        ((AnimatableBakedQuad) (Object) quad).footlib$setAnimPartIndex(index);
+    private void footlib$setPartIndex(CallbackInfoReturnable<Pair<BakedQuad, Direction>> cir) {
+        Pair<BakedQuad, Direction> result = cir.getReturnValue();
+        if (result != null && result.getLeft() instanceof AnimatableBakedQuad indexed) {
+            indexed.footlib$setAnimPartIndex(ObjPartIndexStack.current());
+        }
     }
 }

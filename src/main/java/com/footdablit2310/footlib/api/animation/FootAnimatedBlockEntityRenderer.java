@@ -1,25 +1,31 @@
 package com.footdablit2310.footlib.api.animation;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
-import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityRenderer;
+import net.minecraft.world.level.block.entity.BlockEntityRendererProvider;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
+
+import java.util.Map;
 
 /**
- * Base renderer for animated block entities. The block's normal baked-model
- * rendering must be suppressed (for example with RenderShape.INVISIBLE), because
- * this renderer draws that model with the evaluated per-instance OBJ pose.
+ * Base renderer for blocks whose normal block rendering is disabled.
+ * The renderer draws the complete baked OBJ model and applies the current
+ * BlockEntity's animation transforms to indexed parts.
  */
-public abstract class FootAnimatedBlockEntityRenderer<T extends FootAnimatedBlockEntity>
+public class FootAnimatedBlockEntityRenderer<T extends FootAnimatedBlockEntity>
         implements BlockEntityRenderer<T> {
 
-    protected FootAnimatedBlockEntityRenderer(BlockEntityRendererProvider.Context context) {}
+    public FootAnimatedBlockEntityRenderer(BlockEntityRendererProvider.Context context) {}
 
     @Override
     public void render(
@@ -33,45 +39,44 @@ public abstract class FootAnimatedBlockEntityRenderer<T extends FootAnimatedBloc
         if (blockEntity.getLevel() == null) return;
 
         BlockState state = blockEntity.getBlockState();
-        BakedModel baseModel = Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
-        BakedModel animatedModel = AnimationRenderHelper.wrap(
-                baseModel, AnimationAPI.getPose(blockEntity, partialTick)
-        );
+        BakedModel model = Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
+        RenderType renderType = ItemBlockRenderTypes.getRenderType(state, false);
+        VertexConsumer consumer = bufferSource.getBuffer(renderType);
+        Map<Integer, AnimationTransform> transforms = AnimationAPI.getPose(blockEntity, partialTick);
 
-        ModelData modelData = baseModel.getModelData(
-                blockEntity.getLevel(),
-                blockEntity.getBlockPos(),
-                state,
-                blockEntity.getModelData()
-        );
-
-        RandomSource random = RandomSource.create();
-        for (RenderType renderType : getRenderTypes(blockEntity, state, baseModel, modelData, random)) {
-            Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(
-                    poseStack.last(),
-                    bufferSource.getBuffer(renderType),
-                    state,
-                    animatedModel,
-                    1.0F, 1.0F, 1.0F,
-                    packedLight,
-                    packedOverlay,
-                    modelData,
-                    renderType
-            );
+        for (Direction direction : Direction.values()) {
+            renderQuads(blockEntity, model, state, direction, transforms,
+                    consumer, poseStack, packedLight, packedOverlay);
         }
+        renderQuads(blockEntity, model, state, null, transforms,
+                consumer, poseStack, packedLight, packedOverlay);
     }
 
-    /**
-     * Override when the model needs a custom render-layer selection. The default
-     * delegates to the baked model's configured render types.
-     */
-    protected Iterable<RenderType> getRenderTypes(
+    private void renderQuads(
             T blockEntity,
-            BlockState state,
             BakedModel model,
-            ModelData modelData,
-            RandomSource random
+            BlockState state,
+            Direction direction,
+            Map<Integer, AnimationTransform> transforms,
+            VertexConsumer consumer,
+            PoseStack poseStack,
+            int packedLight,
+            int packedOverlay
     ) {
-        return model.getRenderTypes(state, random, modelData);
+        RandomSource random = RandomSource.create(42L);
+        for (BakedQuad original : model.getQuads(state, direction, random)) {
+            BakedQuad quad = AnimationRenderHelper.animate(original, transforms);
+            int tint = quad.getTintIndex() < 0
+                    ? 0xFFFFFF
+                    : Minecraft.getInstance().getBlockColors().getColor(
+                            state, blockEntity.getLevel(), blockEntity.getBlockPos(), quad.getTintIndex()
+                    );
+            float red = ((tint >> 16) & 0xFF) / 255.0F;
+            float green = ((tint >> 8) & 0xFF) / 255.0F;
+            float blue = (tint & 0xFF) / 255.0F;
+            consumer.putBulkData(
+                    poseStack.last(), quad, red, green, blue, 1.0F, packedLight, packedOverlay
+            );
+        }
     }
 }

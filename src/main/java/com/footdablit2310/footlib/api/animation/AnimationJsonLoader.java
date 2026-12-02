@@ -44,7 +44,7 @@ public final class AnimationJsonLoader {
 
         JsonObject animation = element.getAsJsonObject();
         Map<Integer, NavigableMap<Double, AnimationKeyframe>> frames = new HashMap<>();
-        AnimationEndState endState = AnimationEndState.RESET;
+        AnimationEndState endState = null;
 
         if (animation.has("inheritAnim")) {
             JsonObject inheritance = animation.getAsJsonObject("inheritAnim");
@@ -60,6 +60,10 @@ public final class AnimationJsonLoader {
 
         if (animation.has("endstate")) {
             endState = AnimationEndState.parse(animation.get("endstate").getAsString());
+        } else if (endState == null) {
+            throw new IllegalArgumentException(
+                    "Animation '" + name + "' must define endstate or inherit one with inheritAnim"
+            );
         }
 
         for (Map.Entry<String, JsonElement> entry : animation.entrySet()) {
@@ -169,7 +173,25 @@ public final class AnimationJsonLoader {
         Map<Integer, NavigableMap<Double, AnimationKeyframe>> result = new HashMap<>();
         source.forEach((index, frames) -> {
             TreeMap<Double, AnimationKeyframe> reversed = new TreeMap<>();
-            frames.forEach((time, keyframe) -> reversed.put(duration - time, keyframe));
+            var entries = new java.util.ArrayList<>(frames.entrySet());
+
+            for (int i = 0; i < entries.size() - 1; i++) {
+                var earlier = entries.get(i);
+                var later = entries.get(i + 1);
+                reversed.put(
+                        duration - later.getKey(),
+                        new AnimationKeyframe(
+                                later.getValue().transform(),
+                                earlier.getValue().easing().reversed()
+                        )
+                );
+            }
+
+            var first = entries.get(0);
+            reversed.put(
+                    duration - first.getKey(),
+                    new AnimationKeyframe(first.getValue().transform(), AnimationEasing.LINEAR)
+            );
             result.put(index, reversed);
         });
         return result;

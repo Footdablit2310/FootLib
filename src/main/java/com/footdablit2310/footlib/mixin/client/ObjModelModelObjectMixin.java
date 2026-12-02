@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(ObjModel.ModelObject.class)
+@Mixin(value = ObjModel.ModelObject.class, remap = false)
 public abstract class ObjModelModelObjectMixin implements AnimatableObjPart {
     @Unique
     private int footlib$animPartIndex = -1;
@@ -22,12 +22,12 @@ public abstract class ObjModelModelObjectMixin implements AnimatableObjPart {
         footlib$animPartIndex = index;
     }
 
-    @Inject(method = "addQuads", at = @At("HEAD"))
+    @Inject(method = "addQuads", at = @At("HEAD"), remap = false)
     private void footlib$pushPartIndex(CallbackInfo ci) {
         ObjPartIndexStack.push(footlib$animPartIndex);
     }
 
-    @Inject(method = "addQuads", at = @At("RETURN"))
+    @Inject(method = "addQuads", at = @At("RETURN"), remap = false)
     private void footlib$popPartIndex(CallbackInfo ci) {
         ObjPartIndexStack.pop();
     }

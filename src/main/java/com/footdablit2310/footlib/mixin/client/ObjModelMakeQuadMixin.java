@@ -10,9 +10,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(ObjModel.class)
+@Mixin(value = ObjModel.class, remap = false)
 public abstract class ObjModelMakeQuadMixin {
-    @Inject(method = "makeQuad", at = @At("RETURN"))
+    @Inject(method = "makeQuad", at = @At("RETURN"), remap = false)
     private void footlib$setPartIndex(CallbackInfoReturnable<Pair<BakedQuad, Direction>> cir) {
         Pair<BakedQuad, Direction> result = cir.getReturnValue();
         if (result != null && result.getLeft() instanceof AnimatableBakedQuad indexed) {

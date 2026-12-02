@@ -35,7 +35,7 @@ public final class RotationToolItem extends Item {
     }
 
     @Override
-    public @NotNull InteractionResult useOn(UseOnContext context) {
+    public @NotNull InteractionResult useOn(@NotNull UseOnContext context) {
         BlockPos pos = context.getClickedPos();
         BlockEntity blockEntity = context.getLevel().getBlockEntity(pos);
         if (!(blockEntity instanceof RotatableBlockEntity rotatable)) return InteractionResult.PASS;

@@ -7,13 +7,13 @@ import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityRenderer;
-import net.minecraft.world.level.block.entity.BlockEntityRendererProvider;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 
@@ -31,8 +31,8 @@ public class FootAnimatedBlockEntityRenderer<T extends FootAnimatedBlockEntity>
     public void render(
             T blockEntity,
             float partialTick,
-            PoseStack poseStack,
-            MultiBufferSource bufferSource,
+            @NotNull PoseStack poseStack,
+            @NotNull MultiBufferSource bufferSource,
             int packedLight,
             int packedOverlay
     ) {

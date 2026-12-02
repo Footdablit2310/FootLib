@@ -17,10 +17,10 @@ Create one JSON file per block at:
 src/main/resources/assets/<modid>/<blockid>.json
 ```
 
-For example, the animation file for `examplemod:polish_gate` is:
+For example, the animation file for `examplemod:exampleblock` is:
 
 ```
-assets/examplemod/polish_gate.json
+assets/examplemod/animation/exampleblock.json
 ```
 
 The root object maps animation names to animation definitions.

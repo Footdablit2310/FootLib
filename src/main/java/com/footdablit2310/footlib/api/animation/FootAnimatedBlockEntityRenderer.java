@@ -7,7 +7,6 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.data.ModelData;
@@ -31,36 +30,48 @@ public abstract class FootAnimatedBlockEntityRenderer<T extends FootAnimatedBloc
             int packedLight,
             int packedOverlay
     ) {
-        BlockState state = blockEntity.getBlockState();
         if (blockEntity.getLevel() == null) return;
 
+        BlockState state = blockEntity.getBlockState();
         BakedModel baseModel = Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
-        var pose = AnimationAPI.getPose(blockEntity, partialTick);
-        BakedModel animatedModel = AnimationRenderHelper.wrap(baseModel, pose);
+        BakedModel animatedModel = AnimationRenderHelper.wrap(
+                baseModel, AnimationAPI.getPose(blockEntity, partialTick)
+        );
 
         ModelData modelData = baseModel.getModelData(
                 blockEntity.getLevel(),
                 blockEntity.getBlockPos(),
                 state,
-                ModelData.EMPTY
+                blockEntity.getModelData()
         );
-        RenderType renderType = getRenderType(blockEntity, state);
-        var random = RandomSource.create();
-        Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(
-                poseStack.last(),
-                bufferSource.getBuffer(renderType),
-                state,
-                animatedModel,
-                1.0F, 1.0F, 1.0F,
-                packedLight,
-                packedOverlay,
-                modelData,
-                renderType
-        );
+
+        RandomSource random = RandomSource.create();
+        for (RenderType renderType : getRenderTypes(blockEntity, state, baseModel, modelData, random)) {
+            Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(
+                    poseStack.last(),
+                    bufferSource.getBuffer(renderType),
+                    state,
+                    animatedModel,
+                    1.0F, 1.0F, 1.0F,
+                    packedLight,
+                    packedOverlay,
+                    modelData,
+                    renderType
+            );
+        }
     }
 
-    /** Override for translucent or cutout animated block models. */
-    protected RenderType getRenderType(T blockEntity, BlockState state) {
-        return RenderType.solid();
+    /**
+     * Override when the model needs a custom render-layer selection. The default
+     * delegates to the baked model's configured render types.
+     */
+    protected Iterable<RenderType> getRenderTypes(
+            T blockEntity,
+            BlockState state,
+            BakedModel model,
+            ModelData modelData,
+            RandomSource random
+    ) {
+        return model.getRenderTypes(state, random, modelData);
     }
 }

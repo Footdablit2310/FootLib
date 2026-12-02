@@ -174,6 +174,10 @@ public final class AnimationJsonLoader {
         source.forEach((index, frames) -> {
             TreeMap<Double, AnimationKeyframe> reversed = new TreeMap<>();
             var entries = new java.util.ArrayList<>(frames.entrySet());
+            if (entries.isEmpty()) {
+                result.put(index, reversed);
+                return;
+            }
 
             for (int i = 0; i < entries.size() - 1; i++) {
                 var earlier = entries.get(i);

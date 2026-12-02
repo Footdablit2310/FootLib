@@ -155,11 +155,31 @@ Supported easing names are `linear`, `ease_in`, `ease_out`, `ease_in_out`, `ease
 
 When `reverse` is `true`, the inherited timeline is reversed, including the direction of its easing curves.
 
-## OBJ part indices
+## MTL animation indices
 
-FootLib assigns stable zero-based part indices by traversing the OBJ hierarchy in declaration order: each root group is indexed first, followed by its nested objects recursively. Indices are assigned before visibility filtering, so model component visibility does not renumber the remaining parts.
+Animation indices are assigned in the `.mtl` file, not by OBJ object or group order. Every material defaults to `animPartIndex = -1`, which means it is not animated.
 
-All meshes belonging to the same OBJ part share that part's index. Animation indices refer to these OBJ parts, not individual faces or materials.
+Add a `# animPartIndex <number>` comment immediately before the `newmtl` declaration it belongs to:
+
+```mtl
+# animPartIndex 0
+newmtl gate_left
+Kd 1.0 1.0 1.0
+map_Kd #texture0
+
+# animPartIndex 1
+newmtl gate_right
+Kd 1.0 1.0 1.0
+map_Kd #texture1
+
+newmtl frame
+Kd 1.0 1.0 1.0
+map_Kd #texture2
+```
+
+In this example, `gate_left` uses animation index `0`, `gate_right` uses index `1`, and `frame` remains unanimated because it has no index comment.
+
+Valid values are `-1` or any non-negative integer. `-1` is the default and explicitly disables animation for that material. All OBJ meshes using the same MTL material share its animation index, so materials with the same index animate together. The index is attached to the baked quads produced from that material; OBJ hierarchy order does not affect it.
 
 ## Rendering
 

@@ -41,7 +41,7 @@ public abstract class ObjLoaderMtlMixin {
 
             try (BufferedReader reader = new BufferedReader(
                     new InputStreamReader(resource.open(), StandardCharsets.UTF_8))) {
-                Pattern animationIndexPattern = Pattern.compile("#\\\\s*animPartIndex\\\\s+(-?\\\\d+)\\\\s*");
+                Pattern animationIndexPattern = Pattern.compile("#\\s*animPartIndex\\s+(-?\\d+)\\s*");
                 String line;
                 while ((line = reader.readLine()) != null) {
                     String trimmed = line.stripLeading();

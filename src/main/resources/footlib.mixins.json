@@ -6,11 +6,8 @@
   "refmap": "footlib.refmap.json",
   "client": [
     "client.BakedQuadMixin",
-    "client.ObjModelAccessor",
     "client.ObjModelMakeQuadMixin",
     "client.ObjModelMixin",
-    "client.ObjModelModelGroupAccessor",
-    "client.ObjModelModelGroupMixin",
     "client.ObjModelModelObjectMixin"
   ],
   "injectors": {

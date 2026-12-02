@@ -1,0 +1,22 @@
+package com.footdablit2310.footlib.mixin.client;
+
+import com.footdablit2310.footlib.api.animation.obj.AnimatableBakedQuad;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.core.Direction;
+import net.neoforged.neoforge.client.model.obj.ObjModel;
+import org.apache.commons.lang3.tuple.Pair;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+@Mixin(ObjModel.class)
+public abstract class ObjModelMakeQuadMixin {
+    @Inject(method = "makeQuad", at = @At("RETURN"))
+    private void footlib$setPartIndex(CallbackInfoReturnable<Pair<BakedQuad, Direction>> cir) {
+        Pair<BakedQuad, Direction> result = cir.getReturnValue();
+        if (result != null && result.getLeft() instanceof AnimatableBakedQuad indexed) {
+            indexed.footlib$setAnimPartIndex(ObjPartIndexStack.current());
+        }
+    }
+}

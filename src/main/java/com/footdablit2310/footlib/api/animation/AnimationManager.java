@@ -27,9 +27,8 @@ public final class AnimationManager implements ResourceManagerReloadListener {
     public void onResourceManagerReload(ResourceManager resourceManager) {
         Map<ResourceLocation, Map<String, AnimationDefinition>> loaded = new HashMap<>();
 
-        // Resource locations for assets/<namespace>/<path>.json are represented as
-        // <namespace>:<path>. The animation prefix selects JSON resources inside the animation directory
-        // resources such as assets/examplemod:my_block.json.
+        // Resource locations under assets/<namespace>/animation/ are represented with
+        // the "animation/" prefix in their path. Strip it to obtain the block ID.
         resourceManager.listResources("animation", id ->
                 id.getPath().endsWith(".json")
         ).forEach((resourceId, resource) -> loadOne(resourceId, resource, loaded));

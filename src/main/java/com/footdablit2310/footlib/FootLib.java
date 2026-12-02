@@ -12,6 +12,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import org.jetbrains.annotations.NotNull;
@@ -34,6 +35,7 @@ public final class FootLib {
         RotationItems.register();
         modBus.addListener(FootLib::onRegisterPayloads);
         NeoForge.EVENT_BUS.addListener(RotationConfigManager::onAddReloadListeners);
+        NeoForge.EVENT_BUS.addListener(FootLib::registerAnimationReloadListener);
         // Register commands
         NeoForge.EVENT_BUS.addListener(
             FootLibModListCommand::register
@@ -52,6 +54,10 @@ public final class FootLib {
         NeoForge.EVENT_BUS.post(new FootLibConfigRegisterEvent());
 
     }
+    public static void registerAnimationReloadListener(@NotNull AddReloadListenerEvent event) {
+        event.addListener(AnimationManager.INSTANCE);
+    }
+
     @SubscribeEvent
     public static void onRegisterPayloads(@NotNull RegisterPayloadHandlersEvent event) {
         event.registrar("1").playToServer(

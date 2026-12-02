@@ -21,9 +21,6 @@ import java.util.regex.Pattern;
 
 @Mixin(value = ObjLoader.class, remap = false)
 public abstract class ObjLoaderMtlMixin {
-    private static final Pattern ANIMATION_INDEX =
-            Pattern.compile("#\\s*animPartIndex\\s+(-?\\d+)\\s*");
-
     @Inject(method = "loadMaterialLibrary", at = @At("RETURN"), remap = false)
     private void footlib$readAnimationPartIndices(
             ResourceLocation location,
@@ -40,16 +37,17 @@ public abstract class ObjLoaderMtlMixin {
             Map<String, ObjMaterialLibrary.Material> materials =
                     ((ObjMaterialLibraryAccessor) library).footlib$getMaterials();
 
-            int pendingIndex = -1;
+            Integer pendingIndex = null;
 
             try (BufferedReader reader = new BufferedReader(
                     new InputStreamReader(resource.open(), StandardCharsets.UTF_8))) {
+                Pattern animationIndexPattern = Pattern.compile("#\\\\s*animPartIndex\\\\s+(-?\\\\d+)\\\\s*");
                 String line;
                 while ((line = reader.readLine()) != null) {
                     String trimmed = line.stripLeading();
 
                     if (trimmed.startsWith("#")) {
-                        Matcher matcher = ANIMATION_INDEX.matcher(trimmed);
+                        Matcher matcher = animationIndexPattern.matcher(trimmed);
                         if (matcher.matches()) {
                             int index = Integer.parseInt(matcher.group(1));
                             if (index < -1) {
@@ -57,6 +55,7 @@ public abstract class ObjLoaderMtlMixin {
                                         "Ignoring invalid animPartIndex {} in {} (valid values are -1 or greater)",
                                         index, location
                                 );
+                                pendingIndex = null;
                             } else {
                                 // The metadata comment immediately precedes its newmtl declaration.
                                 pendingIndex = index;
@@ -69,10 +68,10 @@ public abstract class ObjLoaderMtlMixin {
                     if (tokens.length == 0 || !tokens[0].equals("newmtl")) continue;
 
                     String materialName = tokens.length > 1 ? tokens[1].trim() : "";
-                    if (pendingIndex != -1) {
+                    if (pendingIndex != null) {
                         setIndex(materials, materialName, pendingIndex, location);
                     }
-                    pendingIndex = -1;
+                    pendingIndex = null;
                 }
             }
         } catch (Exception exception) {

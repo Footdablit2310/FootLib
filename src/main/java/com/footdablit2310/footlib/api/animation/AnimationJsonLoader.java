@@ -154,7 +154,7 @@ public final class AnimationJsonLoader {
             double timestamp,
             AnimationKeyframe keyframe
     ) {
-        if (index < 0) throw new IllegalArgumentException("OBJ animation part indices cannot be negative");
+        if (index < 0) throw new IllegalArgumentException("JSON animation material indices cannot be negative");
         frames.computeIfAbsent(index, ignored -> new TreeMap<>()).put(timestamp, keyframe);
     }
 

@@ -162,22 +162,22 @@ Animation indices are assigned inside each material definition in the `.mtl` fil
 Use `animPartIndex <number>` as an MTL material property anywhere after that material's `newmtl` declaration. It does not need to be adjacent to `newmtl`. For example:
 
 ```mtl
-newmtl housing
+newmtl mtl_1
 Kd 1.000 1.000 1.000
-map_Kd create_realistic_railroad_crossings:block/polish_signal_with_cross_2
+map_Kd modid:directory/blockid
 
-newmtl light_left
+newmtl anim_mtl_1
 Kd 1.000 1.000 1.000
-map_Kd create_realistic_railroad_crossings:block/polish_signal_with_cross_2
+map_Kd modid:directory/blockid
 animPartIndex 0
 
-newmtl light_right
+newmtl anim_mtl_2
 Kd 1.000 1.000 1.000
-map_Kd create_realistic_railroad_crossings:block/polish_signal_with_cross_2
+map_Kd modid:directory/blockid
 animPartIndex 1
 ```
 
-In this example, `light_left` uses animation index `0`, `light_right` uses index `1`, and `housing` remains unanimated because it has no `animPartIndex` property.
+In this example, `anim_mtl_1` uses animation index `0`, `anim_mtl_2` uses index `1`, and `mtl_1` remains not animated because it has no `animPartIndex` property which infers `animPartIndex = -1` which means no animation.
 
 Valid values are `-1` or any non-negative integer. `-1` is the default and explicitly disables animation for that material. All OBJ meshes using the same MTL material share its animation index, so materials with the same index animate together. The index is attached to the baked quads produced from that material; OBJ hierarchy order does not affect it.
 

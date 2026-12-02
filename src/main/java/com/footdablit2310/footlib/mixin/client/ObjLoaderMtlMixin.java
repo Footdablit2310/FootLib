@@ -21,6 +21,9 @@ import java.util.regex.Pattern;
 
 @Mixin(value = ObjLoader.class, remap = false)
 public abstract class ObjLoaderMtlMixin {
+    private static final Pattern ANIMATION_INDEX_PATTERN =
+            Pattern.compile("animPartIndex\\s+(-?\\d+)\\s*");
+
     @Inject(method = "loadMaterialLibrary", at = @At("RETURN"), remap = false)
     private void footlib$readAnimationPartIndices(
             ResourceLocation location,
@@ -37,41 +40,46 @@ public abstract class ObjLoaderMtlMixin {
             Map<String, ObjMaterialLibrary.Material> materials =
                     ((ObjMaterialLibraryAccessor) library).footlib$getMaterials();
 
-            Integer pendingIndex = null;
+            String currentMaterial = null;
 
             try (BufferedReader reader = new BufferedReader(
                     new InputStreamReader(resource.open(), StandardCharsets.UTF_8))) {
-                Pattern animationIndexPattern = Pattern.compile("#\\s*animPartIndex\\s+(-?\\d+)\\s*");
                 String line;
                 while ((line = reader.readLine()) != null) {
-                    String trimmed = line.stripLeading();
+                    String trimmed = line.trim();
+                    if (trimmed.isEmpty() || trimmed.startsWith("#")) continue;
 
-                    if (trimmed.startsWith("#")) {
-                        Matcher matcher = animationIndexPattern.matcher(trimmed);
-                        if (matcher.matches()) {
-                            int index = Integer.parseInt(matcher.group(1));
-                            if (index < -1) {
-                                FootLib.LOGGER.warn(
-                                        "Ignoring invalid animPartIndex {} in {} (valid values are -1 or greater)",
-                                        index, location
-                                );
-                                pendingIndex = null;
-                            } else {
-                                // The metadata comment immediately precedes its newmtl declaration.
-                                pendingIndex = index;
-                            }
-                        }
+                    String[] tokens = trimmed.split("\\s+", 2);
+                    if (tokens[0].equals("newmtl")) {
+                        currentMaterial = tokens.length > 1 ? tokens[1].trim() : "";
                         continue;
                     }
 
-                    String[] tokens = trimmed.split("\\s+", 2);
-                    if (tokens.length == 0 || !tokens[0].equals("newmtl")) continue;
-
-                    String materialName = tokens.length > 1 ? tokens[1].trim() : "";
-                    if (pendingIndex != null) {
-                        footlib$setIndex(materials, materialName, pendingIndex, location);
+                    if (!tokens[0].equals("animPartIndex")) continue;
+                    if (currentMaterial == null || currentMaterial.isEmpty()) {
+                        FootLib.LOGGER.warn("Ignoring animPartIndex outside a material in {}", location);
+                        continue;
                     }
-                    pendingIndex = null;
+
+                    Matcher matcher = ANIMATION_INDEX_PATTERN.matcher(trimmed);
+                    if (!matcher.matches()) {
+                        FootLib.LOGGER.warn("Ignoring malformed animPartIndex declaration '{}' in {}", trimmed, location);
+                        continue;
+                    }
+
+                    try {
+                        int index = Integer.parseInt(matcher.group(1));
+                        if (index < -1) {
+                            FootLib.LOGGER.warn(
+                                    "Ignoring invalid animPartIndex {} for material '{}' in {} (valid values are -1 or greater)",
+                                    index, currentMaterial, location
+                            );
+                            continue;
+                        }
+                        footlib$setIndex(materials, currentMaterial, index, location);
+                    } catch (NumberFormatException exception) {
+                        FootLib.LOGGER.warn("Ignoring out-of-range animPartIndex in {}: {}", location, trimmed);
+                    }
                 }
             }
         } catch (Exception exception) {

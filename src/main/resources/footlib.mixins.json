@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.footdablit2310.footlib.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "footlib.refmap.json",
+  "client": [
+    "client.BakedQuadMixin",
+    "client.ObjModelAccessor",
+    "client.ObjModelMakeQuadMixin",
+    "client.ObjModelMixin",
+    "client.ObjModelModelGroupAccessor",
+    "client.ObjModelModelObjectMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

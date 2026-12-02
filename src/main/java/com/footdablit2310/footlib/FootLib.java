@@ -1,5 +1,6 @@
 package com.footdablit2310.footlib;
 
+import com.footdablit2310.footlib.api.animation.client.AnimationClientEvents;
 import com.footdablit2310.footlib.api.common.json_config.events.FootLibConfigRegisterEvent;
 import com.footdablit2310.footlib.api.easy_register.FootEasyRegisterSystem;
 import com.footdablit2310.footlib.api.rotation.RotationConfigManager;
@@ -35,23 +36,20 @@ public final class FootLib {
         modBus.addListener(FootLib::onRegisterPayloads);
         NeoForge.EVENT_BUS.addListener(RotationConfigManager::onAddReloadListeners);
         // Register commands
-        NeoForge.EVENT_BUS.addListener(
-            FootLibModListCommand::register
-        );
-        NeoForge.EVENT_BUS.addListener(
-            FootLibVisualizeStructureCommand::register
-        );
+        NeoForge.EVENT_BUS.addListener(FootLibModListCommand::register);
+        NeoForge.EVENT_BUS.addListener(FootLibVisualizeStructureCommand::register);
         NeoForge.EVENT_BUS.addListener(FootLib::registerJsonConfigs);
 
         if (dist.isClient()) {
             modBus.addListener(RotationClientEvents::registerScreens);
+            modBus.addListener(AnimationClientEvents::registerReloadListeners);
         }
 
         // Optional integrations
         CreateCompat.init();
         NeoForge.EVENT_BUS.post(new FootLibConfigRegisterEvent());
-
     }
+
     @SubscribeEvent
     public static void onRegisterPayloads(@NotNull RegisterPayloadHandlersEvent event) {
         event.registrar("1").playToServer(
@@ -64,10 +62,9 @@ public final class FootLib {
                 RotationSubmitResultPayload::handle
         );
     }
+
     @SubscribeEvent
     public static void registerJsonConfigs(@NotNull FootLibConfigRegisterEvent event) {
         event.register(ModJsonConfigs.MAINTENANCE);
     }
-
 }
-

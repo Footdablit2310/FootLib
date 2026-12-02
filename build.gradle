@@ -101,6 +101,9 @@ configurations {
 }
 
 dependencies {
+    // SpongePowered Mixin API and annotation processor for the OBJ animation hooks.
+    compileOnly 'org.spongepowered:mixin:0.8.5'
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
     // NeoForge
     implementation "net.neoforged:neoforge:${neo_version}"
     // JEI API (compile only)
@@ -312,7 +315,12 @@ sourceSets {
 
 
 
+def mixinRefmap = layout.buildDirectory.file('generated/mixin/footlib.refmap.json')
+sourceSets.main.resources.srcDir(layout.buildDirectory.dir('generated/mixin'))
+
 tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs += ["-AoutRefMapFile=${mixinRefmap.get().asFile.absolutePath}"]
+    doFirst { mixinRefmap.get().asFile.parentFile.mkdirs() }
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
 }
 

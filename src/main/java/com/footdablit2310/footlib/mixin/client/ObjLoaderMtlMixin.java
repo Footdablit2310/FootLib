@@ -40,7 +40,6 @@ public abstract class ObjLoaderMtlMixin {
             Map<String, ObjMaterialLibrary.Material> materials =
                     ((ObjMaterialLibraryAccessor) library).footlib$getMaterials();
 
-            String currentMaterial = null;
             int pendingIndex = -1;
 
             try (BufferedReader reader = new BufferedReader(
@@ -58,12 +57,9 @@ public abstract class ObjLoaderMtlMixin {
                                         "Ignoring invalid animPartIndex {} in {} (valid values are -1 or greater)",
                                         index, location
                                 );
-                            } else if (currentMaterial == null) {
-                                // A comment before newmtl applies to the next material.
-                                pendingIndex = index;
                             } else {
-                                // A comment inside a material definition applies to it.
-                                setIndex(materials, currentMaterial, index, location);
+                                // The metadata comment immediately precedes its newmtl declaration.
+                                pendingIndex = index;
                             }
                         }
                         continue;
@@ -72,9 +68,9 @@ public abstract class ObjLoaderMtlMixin {
                     String[] tokens = trimmed.split("\\s+", 2);
                     if (tokens.length == 0 || !tokens[0].equals("newmtl")) continue;
 
-                    currentMaterial = tokens.length > 1 ? tokens[1].trim() : "";
+                    String materialName = tokens.length > 1 ? tokens[1].trim() : "";
                     if (pendingIndex != -1) {
-                        setIndex(materials, currentMaterial, pendingIndex, location);
+                        setIndex(materials, materialName, pendingIndex, location);
                     }
                     pendingIndex = -1;
                 }

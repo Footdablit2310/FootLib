@@ -157,27 +157,27 @@ When `reverse` is `true`, the inherited timeline is reversed, including the dire
 
 ## MTL animation indices
 
-Animation indices are assigned in the `.mtl` file, not by OBJ object or group order. Every material defaults to `animPartIndex = -1`, which means it is not animated.
+Animation indices are assigned inside each material definition in the `.mtl` file, not by OBJ object or group order. Every material defaults to `animPartIndex = -1`, which means it is not animated.
 
-Add a `# animPartIndex <number>` comment immediately before the `newmtl` declaration it belongs to:
+Use `animPartIndex <number>` as an MTL material property anywhere after that material's `newmtl` declaration. It does not need to be adjacent to `newmtl`. For example:
 
 ```mtl
-# animPartIndex 0
-newmtl gate_left
-Kd 1.0 1.0 1.0
-map_Kd #texture0
+newmtl housing
+Kd 1.000 1.000 1.000
+map_Kd create_realistic_railroad_crossings:block/polish_signal_with_cross_2
 
-# animPartIndex 1
-newmtl gate_right
-Kd 1.0 1.0 1.0
-map_Kd #texture1
+newmtl light_left
+Kd 1.000 1.000 1.000
+map_Kd create_realistic_railroad_crossings:block/polish_signal_with_cross_2
+animPartIndex 0
 
-newmtl frame
-Kd 1.0 1.0 1.0
-map_Kd #texture2
+newmtl light_right
+Kd 1.000 1.000 1.000
+map_Kd create_realistic_railroad_crossings:block/polish_signal_with_cross_2
+animPartIndex 1
 ```
 
-In this example, `gate_left` uses animation index `0`, `gate_right` uses index `1`, and `frame` remains unanimated because it has no index comment.
+In this example, `light_left` uses animation index `0`, `light_right` uses index `1`, and `housing` remains unanimated because it has no `animPartIndex` property.
 
 Valid values are `-1` or any non-negative integer. `-1` is the default and explicitly disables animation for that material. All OBJ meshes using the same MTL material share its animation index, so materials with the same index animate together. The index is attached to the baked quads produced from that material; OBJ hierarchy order does not affect it.
 
@@ -186,3 +186,4 @@ Valid values are `-1` or any non-negative integer. `-1` is the default and expli
 The base renderer obtains the BlockEntity's current pose through `AnimationAPI.getPose(blockEntity, partialTick)`, wraps the original baked model, and renders temporary transformed quad copies. Cached baked quads are never modified, and animation state is not stored in renderer fields.
 
 Override `getRenderType(blockEntity, state)` in your renderer subclass when the model uses a render type other than solid.
+```

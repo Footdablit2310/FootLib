@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(ObjModel.ModelObject.class)
+@Mixin(value = ObjModel.ModelObject.class, remap = false)
 public abstract class ObjModelModelObjectMixin implements AnimatableObjPart {
     @Unique
     private int footlib$animPartIndex = -1;

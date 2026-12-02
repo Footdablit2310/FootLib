@@ -14,7 +14,7 @@ FootLib's animation API animates named OBJ model parts for BlockEntity-backed bl
 Create one JSON file per block at:
 
 ```
-src/main/resources/assets/<modid>/<blockid>.json
+src/main/resources/assets/<modid>/animation/<blockid>.json
 ```
 
 For example, the animation file for `examplemod:exampleblock` is:

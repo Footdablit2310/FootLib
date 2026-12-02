@@ -151,7 +151,7 @@ Supported easing names are `linear`, `ease_in`, `ease_out`, `ease_in_out`, `ease
 
 ### Inheritance
 
-`inheritAnim` copies the parent animation's timeline and endstate. Child timestamps override inherited keyframes for matching part indices and timestamps. The child may override the inherited endstate.
+`inheritAnim` copies the parent animation's timeline and endstate. Child timestamps override inherited keyframes for matching material indices and timestamps. The child may override the inherited endstate.
 
 When `reverse` is `true`, the inherited timeline is reversed, including the direction of its easing curves.
 

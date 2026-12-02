@@ -9,9 +9,7 @@
     "client.ObjLoaderMtlMixin",
     "client.ObjMaterialLibraryAccessor",
     "client.ObjMaterialMixin",
-    "client.ObjModelAccessor",
     "client.ObjModelMakeQuadMixin",
-    "client.ObjModelMixin",
     "client.ObjModelModelMeshMixin"
   ],
   "injectors": {

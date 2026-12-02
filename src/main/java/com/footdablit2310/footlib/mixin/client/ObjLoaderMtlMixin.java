@@ -69,7 +69,7 @@ public abstract class ObjLoaderMtlMixin {
 
                     String materialName = tokens.length > 1 ? tokens[1].trim() : "";
                     if (pendingIndex != null) {
-                        setIndex(materials, materialName, pendingIndex, location);
+                        footlib$setIndex(materials, materialName, pendingIndex, location);
                     }
                     pendingIndex = null;
                 }
@@ -79,7 +79,7 @@ public abstract class ObjLoaderMtlMixin {
         }
     }
 
-    private static void setIndex(
+    private static void footlib$setIndex(
             Map<String, ObjMaterialLibrary.Material> materials,
             String materialName,
             int index,

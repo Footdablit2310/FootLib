@@ -15,7 +15,7 @@ import java.util.Map;
 
 /**
  * Client resource cache for animation JSON files located at
- * assets/<modid>/<blockid>.json.
+ * assets/<modid>/animation/<blockid>.json.
  */
 public final class AnimationManager implements ResourceManagerReloadListener {
     public static final AnimationManager INSTANCE = new AnimationManager();
@@ -28,10 +28,10 @@ public final class AnimationManager implements ResourceManagerReloadListener {
         Map<ResourceLocation, Map<String, AnimationDefinition>> loaded = new HashMap<>();
 
         // Resource locations for assets/<namespace>/<path>.json are represented as
-        // <namespace>:<path>. The empty prefix therefore selects root-level JSON
+        // <namespace>:<path>. The animation prefix selects JSON resources inside the animation directory
         // resources such as assets/examplemod:my_block.json.
-        resourceManager.listResources("", id ->
-                id.getPath().endsWith(".json") && !id.getPath().contains("/")
+        resourceManager.listResources("animation", id ->
+                id.getPath().endsWith(".json")
         ).forEach((resourceId, resource) -> loadOne(resourceId, resource, loaded));
 
         definitions = Map.copyOf(loaded);
@@ -44,7 +44,7 @@ public final class AnimationManager implements ResourceManagerReloadListener {
             Map<ResourceLocation, Map<String, AnimationDefinition>> loaded
     ) {
         String path = resourceId.getPath();
-        String blockPath = path.substring(0, path.length() - ".json".length());
+        String blockPath = path.substring("animation/".length(), path.length() - ".json".length());
         ResourceLocation blockId = ResourceLocation.fromNamespaceAndPath(
                 resourceId.getNamespace(), blockPath
         );

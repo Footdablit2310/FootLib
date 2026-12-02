@@ -1,0 +1,20 @@
+package com.footdablit2310.footlib.mixin.client;
+
+import net.neoforged.neoforge.client.model.obj.ObjModel;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(ObjModel.ModelGroup.class)
+public abstract class ObjModelModelGroupMixin {
+    @Inject(method = "addQuads", at = @At("HEAD"))
+    private void footlib$pushGroupIndex(CallbackInfo ci) {
+        ObjPartIndexStack.push(((AnimatableObjPart) this).footlib$getAnimPartIndex());
+    }
+
+    @Inject(method = "addQuads", at = @At("RETURN"))
+    private void footlib$popGroupIndex(CallbackInfo ci) {
+        ObjPartIndexStack.pop();
+    }
+}

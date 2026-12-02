@@ -5,6 +5,7 @@ public enum AnimationEasing {
     EASE_IN,
     EASE_OUT,
     EASE_IN_OUT,
+    EASE_IN_BOUNCE,
     EASE_OUT_BOUNCE;
 
     public double apply(double value) {
@@ -17,6 +18,18 @@ public enum AnimationEasing {
                     ? 2.0 * t * t
                     : 1.0 - Math.pow(-2.0 * t + 2.0, 2.0) / 2.0;
             case EASE_OUT_BOUNCE -> bounceOut(t);
+            case EASE_IN_BOUNCE -> 1.0 - bounceOut(1.0 - t);
+        };
+    }
+
+    /** Returns the easing curve required when its interval is played backwards. */
+    public AnimationEasing reversed() {
+        return switch (this) {
+            case LINEAR, EASE_IN_OUT -> this;
+            case EASE_IN -> EASE_OUT;
+            case EASE_OUT -> EASE_IN;
+            case EASE_IN_BOUNCE -> EASE_OUT_BOUNCE;
+            case EASE_OUT_BOUNCE -> EASE_IN_BOUNCE;
         };
     }
 

@@ -2,28 +2,19 @@ package com.footdablit2310.footlib.api.animation;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import org.joml.Matrix4d;
 
 import java.util.Map;
 
-/**
- * Per-BlockEntity playback state.
- *
- * The animation definition (including its endstate) is client resource data and is
- * deliberately not copied into this server-persisted state.
- */
+/** Per-BlockEntity playback state; animation definitions remain client resource data. */
 public final class AnimationData {
     public static final String NBT_KEY = "FootLibAnimation";
 
     private String lastAnimationName = "";
     private long startedAtGameTime;
 
-    public String lastAnimationName() {
-        return lastAnimationName;
-    }
-
-    public long startedAtGameTime() {
-        return startedAtGameTime;
-    }
+    public String lastAnimationName() { return lastAnimationName; }
+    public long startedAtGameTime() { return startedAtGameTime; }
 
     public void play(String animationName, long gameTime) {
         if (animationName == null || animationName.isBlank()) {
@@ -33,11 +24,7 @@ public final class AnimationData {
         startedAtGameTime = gameTime;
     }
 
-    /**
-     * Evaluates the client-loaded definition against this instance's playback clock.
-     * Endstate behavior comes exclusively from the JSON AnimationDefinition.
-     */
-    public Map<Integer, AnimationTransform> evaluate(
+    public Map<Integer, Matrix4d> evaluate(
             AnimationDefinition definition,
             long gameTime,
             float partialTick
@@ -49,16 +36,13 @@ public final class AnimationData {
         double duration = definition.durationSeconds();
 
         return switch (definition.endState()) {
-            case HOLD_FRAME -> elapsed >= duration
+            case HOLD -> elapsed >= duration
                     ? definition.finalTransforms()
                     : definition.evaluate(elapsed);
             case RESET -> elapsed >= duration
                     ? Map.of()
                     : definition.evaluate(elapsed);
-            case LOOP_AND_REVERSE -> {
-                if (duration <= 0.0) {
-                    yield definition.evaluate(0.0);
-                }
+            case LOOP_REVERSE -> {
                 double period = duration * 2.0;
                 double phase = elapsed % period;
                 if (phase > duration) phase = period - phase;
@@ -78,7 +62,6 @@ public final class AnimationData {
         lastAnimationName = "";
         startedAtGameTime = 0L;
         if (!parent.contains(NBT_KEY, Tag.TAG_COMPOUND)) return;
-
         CompoundTag tag = parent.getCompound(NBT_KEY);
         lastAnimationName = tag.getString("lastAnimationName");
         startedAtGameTime = tag.getLong("startedAtGameTime");

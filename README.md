@@ -120,6 +120,7 @@
 <ul>
   <li><a href="docs/api/foot_easy_register_system.md">FootEasyRegister System</a> — registration system and builder usage.</li>
   <li><a href="docs/api/jei.md">JEI Integration</a> — registering recipe inputs and outputs through FER builders.</li>
+  <li><a href="docs/api/obj_animation.md">OBJ Animation API</a> — named anchors, nested transforms, animation tracks, and OBJ material indices.</li>
 </ul>
 
 Download link: https://modrinth.com/project/18KUjTNM

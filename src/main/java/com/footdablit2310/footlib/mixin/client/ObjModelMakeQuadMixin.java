@@ -1,6 +1,7 @@
 package com.footdablit2310.footlib.mixin.client;
 
 import com.footdablit2310.footlib.api.animation.obj.AnimatableBakedQuad;
+import com.footdablit2310.footlib.client.obj.ObjPartIndexStack;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.core.Direction;
 import net.neoforged.neoforge.client.model.obj.ObjModel;

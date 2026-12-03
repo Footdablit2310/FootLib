@@ -1,6 +1,7 @@
 package com.footdablit2310.footlib.mixin.client;
 
 import com.footdablit2310.footlib.api.animation.obj.AnimatableObjMaterial;
+import com.footdablit2310.footlib.client.obj.ObjPartIndexStack;
 import net.neoforged.neoforge.client.model.obj.ObjMaterialLibrary.Material;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;

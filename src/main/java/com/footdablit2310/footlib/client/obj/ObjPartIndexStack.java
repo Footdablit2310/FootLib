@@ -1,25 +1,31 @@
-package com.footdablit2310.footlib.mixin.client;
+package com.footdablit2310.footlib.client.obj;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
 
-final class ObjPartIndexStack {
+public final class ObjPartIndexStack {
     private static final ThreadLocal<Deque<Integer>> STACK =
             ThreadLocal.withInitial(ArrayDeque::new);
 
     private ObjPartIndexStack() {}
 
-    static void push(int index) {
+    public static void push(int index) {
         STACK.get().push(index);
     }
 
-    static void pop() {
+    public static void pop() {
         Deque<Integer> stack = STACK.get();
-        if (!stack.isEmpty()) stack.pop();
-        if (stack.isEmpty()) STACK.remove();
+
+        if (!stack.isEmpty()) {
+            stack.pop();
+        }
+
+        if (stack.isEmpty()) {
+            STACK.remove();
+        }
     }
 
-    static int current() {
+    public static int current() {
         Deque<Integer> stack = STACK.get();
         return stack.isEmpty() ? -1 : stack.peek();
     }

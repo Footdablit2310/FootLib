@@ -60,7 +60,8 @@ Each timestamp maps to an array of operations. Multiple operations at the same t
           "pivot": [0.5, 0.75, 0.5],
           "rotate": [0.0, 0.0, 0.0],
           "translate": [0.0, 0.0, 0.0],
-          "easing": "ease_in_out"
+          "easing": "ease_in_out",
+          "interpolation": "catmull_rom"
         }
       },
       {
@@ -143,17 +144,26 @@ Each timestamp maps to an array of operations. Multiple operations at the same t
 - `pivot` is the rotation pivot in model coordinates.
 - `rotate` is Euler XYZ rotation in degrees.
 - `translate` is a model-space translation.
-- `easing` controls interpolation from this keyframe to the next.
+- `easing` adjusts the progress value before interpolation from this keyframe to the next.
+- `interpolation` selects how the transform moves to the next keyframe. It can be `linear` or `catmull_rom`; the default is `linear`.
 
 Omitted transform properties use their defaults for that keyframe; they do not inherit values from the previous keyframe. Defaults are pivot `[0.5, 0.5, 0.5]`, zero rotation, and zero translation.
 
 Supported easing names are `linear`, `ease_in`, `ease_out`, `ease_in_out`, `ease_out_bounce`, and `ease_in_bounce`.
 
+### Catmull-Rom interpolation
+
+Set `interpolation` to `catmull_rom` on a keyframe to use a Catmull-Rom spline for the segment from that keyframe to the next. The spline uses the previous and following keyframes as control points, producing a smooth curve through the keyed transforms. At the beginning or end of a part timeline, the nearest endpoint is reused when a control point is missing.
+
+Pivot and translation values use the standard uniform Catmull-Rom curve. Rotation uses Catmull-Rom interpolation of hemisphere-aligned quaternion components, followed by normalization so the result remains a valid rotation. `easing` is applied to the segment progress before the spline is evaluated.
+
+Choose `linear` for direct interpolation between two frames, or `catmull_rom` when the motion should flow smoothly through several consecutive frames. Each segment uses the interpolation setting on its starting keyframe.
+
 ### Inheritance
 
 `inheritAnim` copies the parent animation's timeline and endstate. Child timestamps override inherited keyframes for matching material indices and timestamps. The child may override the inherited endstate.
 
-When `reverse` is `true`, the inherited timeline is reversed, including the direction of its easing curves.
+When `reverse` is `true`, the inherited timeline is reversed, including the direction of its easing curves and the interpolation setting for each segment.
 
 ## MTL animation indices
 

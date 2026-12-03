@@ -75,6 +75,22 @@ public final class AnimationDefinition {
 
         double alpha = (seconds - previous.getKey()) / (next.getKey() - previous.getKey());
         alpha = previous.getValue().easing().apply(alpha);
+
+        if (previous.getValue().interpolation() == AnimationInterpolation.CATMULL_ROM) {
+            var before = frames.lowerEntry(previous.getKey());
+            var after = frames.higherEntry(next.getKey());
+            AnimationTransform p0 = before == null
+                    ? previous.getValue().transform()
+                    : before.getValue().transform();
+            AnimationTransform p3 = after == null
+                    ? next.getValue().transform()
+                    : after.getValue().transform();
+
+            return previous.getValue().transform().interpolateCatmullRom(
+                    p0, next.getValue().transform(), p3, alpha
+            );
+        }
+
         return previous.getValue().transform().interpolate(next.getValue().transform(), alpha);
     }
 }

@@ -88,7 +88,14 @@ public final class AnimationTransform {
         Quaterniond result = new Quaterniond(value);
         double dot = result.x * reference.x + result.y * reference.y
                 + result.z * reference.z + result.w * reference.w;
-        if (dot < 0.0) result.negate();
+        if (dot < 0.0) {
+            result.set(
+                -result.x,
+                -result.y,
+                -result.z,
+                -result.w
+            );
+        }
         return result;
     }
 

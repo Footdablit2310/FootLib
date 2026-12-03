@@ -14,14 +14,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
+import org.joml.Matrix4d;
 
 import java.util.Map;
 
-/**
- * Base renderer for blocks whose normal block rendering is disabled.
- * The renderer draws the complete baked OBJ model and applies the current
- * BlockEntity's animation transforms to indexed parts.
- */
+/** Base renderer for blocks whose normal block rendering is disabled. */
 public class FootAnimatedBlockEntityRenderer<T extends FootAnimatedBlockEntity>
         implements BlockEntityRenderer<T> {
 
@@ -37,12 +34,11 @@ public class FootAnimatedBlockEntityRenderer<T extends FootAnimatedBlockEntity>
             int packedOverlay
     ) {
         if (blockEntity.getLevel() == null) return;
-
         BlockState state = blockEntity.getBlockState();
         BakedModel model = Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
         RenderType renderType = ItemBlockRenderTypes.getRenderType(state, false);
         VertexConsumer consumer = bufferSource.getBuffer(renderType);
-        Map<Integer, AnimationTransform> transforms = AnimationAPI.getPose(blockEntity, partialTick);
+        Map<Integer, Matrix4d> transforms = AnimationAPI.getPose(blockEntity, partialTick);
 
         for (Direction direction : Direction.values()) {
             renderQuads(blockEntity, model, state, direction, transforms,
@@ -57,7 +53,7 @@ public class FootAnimatedBlockEntityRenderer<T extends FootAnimatedBlockEntity>
             BakedModel model,
             BlockState state,
             Direction direction,
-            Map<Integer, AnimationTransform> transforms,
+            Map<Integer, Matrix4d> transforms,
             VertexConsumer consumer,
             PoseStack poseStack,
             int packedLight,

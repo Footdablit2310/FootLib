@@ -1,16 +1,17 @@
 package com.footdablit2310.footlib.api.animation;
 
+/** Behavior after the explicit animation duration has elapsed. */
 public enum AnimationEndState {
-    HOLD_FRAME,
+    HOLD,
     RESET,
-    LOOP_AND_REVERSE;
+    LOOP_REVERSE;
 
     public static AnimationEndState parse(String value) {
         return switch (value.trim().toLowerCase(java.util.Locale.ROOT)) {
-            case "holdframe" -> HOLD_FRAME;
+            case "hold" -> HOLD;
             case "reset" -> RESET;
-            case "loopandreverse" -> LOOP_AND_REVERSE;
-            default -> throw new IllegalArgumentException("Unknown animation endstate: " + value);
+            case "loop_reverse" -> LOOP_REVERSE;
+            default -> throw new IllegalArgumentException("Unknown animation end_state: " + value);
         };
     }
 }

@@ -94,7 +94,10 @@ public final class AnimationJsonLoader {
                     AnimationEasing easing = value.has("easing")
                             ? AnimationEasing.parse(value.get("easing").getAsString())
                             : AnimationEasing.LINEAR;
-                    AnimationKeyframe keyframe = new AnimationKeyframe(transform, easing);
+                    AnimationInterpolation interpolation = value.has("interpolation")
+                            ? AnimationInterpolation.parse(value.get("interpolation").getAsString())
+                            : AnimationInterpolation.LINEAR;
+                    AnimationKeyframe keyframe = new AnimationKeyframe(transform, easing, interpolation);
 
                     if (operationEntry.getKey().equals("singleIndexOp")) {
                         put(frames, value.get("index").getAsInt(), timestamp, keyframe);
@@ -186,7 +189,8 @@ public final class AnimationJsonLoader {
                         duration - later.getKey(),
                         new AnimationKeyframe(
                                 later.getValue().transform(),
-                                earlier.getValue().easing().reversed()
+                                earlier.getValue().easing().reversed(),
+                                earlier.getValue().interpolation()
                         )
                 );
             }
@@ -194,7 +198,11 @@ public final class AnimationJsonLoader {
             var first = entries.get(0);
             reversed.put(
                     duration - first.getKey(),
-                    new AnimationKeyframe(first.getValue().transform(), AnimationEasing.LINEAR)
+                    new AnimationKeyframe(
+                            first.getValue().transform(),
+                            AnimationEasing.LINEAR,
+                            AnimationInterpolation.LINEAR
+                    )
             );
             result.put(index, reversed);
         });

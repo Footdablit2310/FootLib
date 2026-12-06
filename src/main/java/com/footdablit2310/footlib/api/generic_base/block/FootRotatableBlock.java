@@ -3,7 +3,6 @@ package com.footdablit2310.footlib.api.generic_base.block;
 import com.footdablit2310.footlib.api.rotation.RotationAPI;
 import com.footdablit2310.footlib.api.rotation.RotationConfigManager;
 import com.footdablit2310.footlib.api.rotation.RotationSettings;
-import com.footdablit2310.footlib.api.rotation.item.RotationItems;
 import com.footdablit2310.footlib.api.rotation.item.RotationToolItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,8 +14,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.Objects;
 
 public class FootRotatableBlock extends Block {
     public FootRotatableBlock(Properties properties) {
@@ -66,7 +63,7 @@ public class FootRotatableBlock extends Block {
                 : 0.0;
 
         double y = settings.allowedAxes().contains("y")
-                ? snapToStep(player.getYRot() + yRotate, step)
+                ? snapToStep(-(player.getYRot() + yRotate), step)
                 : 0.0;
 
         RotationAPI.applyEulerInput(
